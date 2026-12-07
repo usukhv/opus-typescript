@@ -1,0 +1,29 @@
+{
+  "name": "@opusmn/example-automation-lead-qualify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lead qualification starter: a keyword or a link starts questions, answers go to contact fields and tags, then a person takes over.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "create-rules": "tsx src/create-rules.ts",
+    "simulate": "tsx src/simulate.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opusmn/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "^22",
+    "eslint": "^9",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "^4.1.4"
+  }
+}

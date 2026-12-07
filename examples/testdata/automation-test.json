@@ -1,0 +1,18 @@
+{
+  "object": "automation_test",
+  "automation_id": "aut_06gx78qz55y9n1pvg3m1mteptm",
+  "automation_version": 1,
+  "on": "comment.received",
+  "matched": true,
+  "would_run": true,
+  "reason": null,
+  "checks": [
+    { "condition": "accounts", "passed": true, "detail": "the account is acct_bnqgmf4f1s58qcx45xqkr7cy20" },
+    { "condition": "keywords", "passed": true, "detail": "matched the keyword \"price\"" }
+  ],
+  "actions": [
+    { "index": 0, "type": "private_reply", "would": "run", "reason": null, "detail": "sends the one private reply of the comment (the sample names none)" },
+    { "index": 1, "type": "tag", "would": "run", "reason": null, "detail": "adds the tags commented_price" },
+    { "index": 2, "type": "notify", "would": "run", "reason": null, "detail": "automation.matched carries a reply token grant of 600 seconds" }
+  ]
+}

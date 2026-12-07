@@ -1,0 +1,66 @@
+{
+  "id": "evt_hny6ppjf7s6js6rt1yf8tz3bb8",
+  "object": "event",
+  "type": "message.received",
+  "created_at": "2026-11-14T03:15:00Z",
+  "api_version": "2026-12-01",
+  "livemode": false,
+  "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+  "data": {
+    "object": {
+      "id": "msg_06gx78qz55y8n145b1vfqr7s78",
+      "object": "message",
+      "account_id": "acct_bnqgmf4f1s58qcx45xqkr7cy20",
+      "conversation_id": "conv_06gx78qz55y7fenx2fk23c3g34",
+      "channel": "telegram",
+      "direction": "in",
+      "source": "webhook",
+      "status": "received",
+      "text": "Is my order ready?",
+      "attachments": [],
+      "postback": null,
+      "entry_point": null,
+      "channel_data": null,
+      "template": null,
+      "human_agent": false,
+      "provider_id": "100000042:17",
+      "reply_to_provider_id": null,
+      "last_error": null,
+      "metadata": {},
+      "sent_at": null,
+      "deleted_at": null,
+      "created_at": "2026-11-14T03:15:00Z",
+      "updated_at": "2026-11-14T03:15:00Z"
+    },
+    "conversation": {
+      "id": "conv_06gx78qz55y7fenx2fk23c3g34",
+      "object": "conversation",
+      "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+      "account_id": "acct_bnqgmf4f1s58qcx45xqkr7cy20",
+      "channel": "telegram",
+      "blocked": false,
+      "participant": {
+        "contact_id": "ct_3p8r5t7v9x2z4b6d8f0h1k3m5n",
+        "name": "Bold",
+        "phone": null,
+        "picture_url": null,
+        "provider_id": "100000042",
+        "username": null
+      },
+      "unread_count": 1,
+      "last_message_at": "2026-11-14T03:15:00Z",
+      "last_inbound_at": "2026-11-14T03:15:00Z",
+      "window": {
+        "open": true,
+        "policy": "none",
+        "expires_at": null,
+        "template_required": false,
+        "human_agent_open": null,
+        "human_agent_until": null
+      },
+      "metadata": {},
+      "created_at": "2026-11-14T03:15:00Z",
+      "updated_at": "2026-11-14T03:15:00Z"
+    }
+  }
+}

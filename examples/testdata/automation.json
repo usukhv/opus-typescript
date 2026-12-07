@@ -1,0 +1,33 @@
+{
+  "id": "aut_06gx78qz55y9n1pvg3m1mteptm",
+  "object": "automation",
+  "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+  "name": "Price comments get a DM",
+  "description": null,
+  "status": "disabled",
+  "version": 1,
+  "on": "comment.received",
+  "match": {
+    "keywords": ["price", "үнэ"],
+    "keyword_mode": "contains",
+    "posts": [],
+    "ref": null,
+    "entry_point_type": null,
+    "accounts": ["acct_bnqgmf4f1s58qcx45xqkr7cy20"],
+    "channel": null,
+    "tags": null,
+    "subscribed": null,
+    "form": null,
+    "ending": null
+  },
+  "actions": [
+    { "type": "private_reply", "text": "Thanks for asking! Our prices: https://example.com/prices. Reply here with any question." },
+    { "type": "tag", "tags": ["commented_price"] },
+    { "type": "notify", "reply_token": true, "expires_in": 600 }
+  ],
+  "limits": { "cooldown_seconds": 3600 },
+  "metadata": { "starter": "comment-to-dm" },
+  "livemode": false,
+  "created_at": "2026-11-16T07:59:00Z",
+  "updated_at": "2026-11-16T07:59:00Z"
+}

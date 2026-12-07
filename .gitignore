@@ -1,0 +1,11 @@
+# Also the .gitignore of the public repository, whose root this directory becomes.
+node_modules/
+dist/
+*.tgz
+*.tsbuildinfo
+.next/
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store

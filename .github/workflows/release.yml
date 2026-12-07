@@ -1,0 +1,166 @@
+# Publishes @opusmn/sdk to npm with trusted publishing (GitHub OIDC, no npm token) and provenance, then creates the
+# GitHub release with the version's notes from CHANGELOG.md.
+#
+# Off until the owner turns it on: every job runs only when the repository variable OPUS_RELEASE_ENABLED is "true"
+# (gh variable set OPUS_RELEASE_ENABLED --body true). Starts from a tag v<version> on a commit of main; refuses when
+# the tag and package.json differ, when CHANGELOG.md has no section for the version, when the version is already
+# on npm, or when package.json repository.url is not this repository (npm checks provenance against it).
+#
+# npm side (once, by the owner): the package's Settings > Trusted publishing names this repository, the workflow
+# file release.yml and the environment npm. The environment npm (repository Settings > Environments) requires a
+# reviewer. Trusted publishing needs npm 11.5.1+ and Node 22.14+, on a GitHub-hosted runner.
+# Actions are pinned to commit SHAs (tag in the comment).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+  NPM_VERSION: "11.21.1"
+  PNPM_VERSION: "10.32.1"
+
+jobs:
+  build:
+    name: build and test
+    if: vars.OPUS_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.meta.outputs.name }}
+      version: ${{ steps.meta.outputs.version }}
+      tarball: ${{ steps.pack.outputs.tarball }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+      # No dependency cache in a release build.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: release checks
+        id: meta
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          repo_url="$(node -p 'require("./package.json").repository.url')"
+          sdk_version="$(sed -n 's/^export const SDK_VERSION = "\(.*\)";$/\1/p' src/version.ts)"
+          if [ "$REF_NAME" != "v$version" ]; then
+            echo "::error::tag $REF_NAME does not match package.json version $version"; exit 1
+          fi
+          if [ "$sdk_version" != "$version" ]; then
+            echo "::error::src/version.ts has $sdk_version, package.json $version"; exit 1
+          fi
+          if ! grep -q "^## $version (" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version"; exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::the tagged commit is not on main"; exit 1
+          fi
+          case "$repo_url" in
+            "git+https://github.com/$REPOSITORY.git"|"https://github.com/$REPOSITORY") ;;
+            *) echo "::error::repository.url ($repo_url) is not github.com/$REPOSITORY; provenance would fail"; exit 1 ;;
+          esac
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "::error::$name@$version is already on npm"; exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: typecheck, lint, build, test
+        run: |
+          pnpm run typecheck
+          pnpm run lint
+          pnpm run build
+          pnpm run test
+      - name: pack
+        id: pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          tarball="$(npm pack --pack-destination "$RUNNER_TEMP/pack" | tail -n 1)"
+          tar -tzf "$RUNNER_TEMP/pack/$tarball" | sort
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/pack/${{ steps.pack.outputs.tarball }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish to npm
+    needs: build
+    if: vars.OPUS_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/${{ needs.build.outputs.name }}/v/${{ needs.build.outputs.version }}
+    permissions:
+      contents: read
+      # The OIDC token npm exchanges for a short-lived publish credential, and signs the provenance with.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/pack
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: npm with trusted publishing
+        run: npm install --global "npm@${NPM_VERSION}" && npm --version
+      # A prerelease (0.2.0-beta.1) goes to the dist-tag next, so `npm install @opusmn/sdk` keeps the last release.
+      - name: publish
+        env:
+          TARBALL: ${{ needs.build.outputs.tarball }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag=latest
+          case "$VERSION" in *-*) tag=next ;; esac
+          npm publish "$RUNNER_TEMP/pack/$TARBALL" --access public --provenance --tag "$tag"
+
+  github-release:
+    name: github release
+    needs: [build, publish]
+    if: vars.OPUS_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      # Create the release of the tag.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: create the release from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          awk -v v="$VERSION" '$0 ~ "^## " v " \\(" {on=1; next} on && /^## / {exit} on {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          flags=(--verify-tag --title "$REF_NAME" --notes-file "$RUNNER_TEMP/notes.md")
+          case "$VERSION" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$REF_NAME" "${flags[@]}"

@@ -1,0 +1,15 @@
+{
+  "id": "key_9w1y3a5c7e9g1j3m5p7r9t1v3x",
+  "object": "reply_token",
+  "conversation_id": "conv_06gx78qz55y7fenx2fk23c3g34",
+  "issued_by": "key_k8e2y3hv9n65x3vafe69t3gz58",
+  "kind": "agent",
+  "scopes": ["inbox:read", "inbox:send"],
+  "prefix": "opus_test_rt_smo",
+  "token": "opus_test_rt_smoke_reply_token",
+  "status": "active",
+  "livemode": false,
+  "expires_at": "2026-11-16T08:10:02Z",
+  "revoked_at": null,
+  "created_at": "2026-11-16T08:00:02Z"
+}

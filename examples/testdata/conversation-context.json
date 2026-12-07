@@ -1,0 +1,86 @@
+{
+  "object": "conversation_context",
+  "conversation": {
+    "id": "conv_06gx78qz55y7fenx2fk23c3g34",
+    "object": "conversation",
+    "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+    "account_id": "acct_bnqgmf4f1s58qcx45xqkr7cy20",
+    "channel": "telegram",
+    "blocked": false,
+    "participant": {
+      "contact_id": "ct_3p8r5t7v9x2z4b6d8f0h1k3m5n",
+      "name": "Bold",
+      "phone": null,
+      "picture_url": null,
+      "provider_id": "100000042",
+      "username": null
+    },
+    "unread_count": 1,
+    "last_message_at": "2026-11-14T03:15:00Z",
+    "last_inbound_at": "2026-11-14T03:15:00Z",
+    "window": {
+      "open": true,
+      "policy": "none",
+      "expires_at": null,
+      "template_required": false,
+      "human_agent_open": null,
+      "human_agent_until": null
+    },
+    "metadata": {},
+    "created_at": "2026-11-14T03:15:00Z",
+    "updated_at": "2026-11-14T03:15:00Z"
+  },
+  "contact": null,
+  "capabilities": {
+    "can_send": true,
+    "reason": null,
+    "allowed": [
+      "text",
+      "attachment"
+    ],
+    "window": {
+      "state": "none",
+      "expires_at": null,
+      "human_agent_until": null
+    },
+    "attachment_types": [
+      "image",
+      "file"
+    ],
+    "text_limit": {
+      "max": 4096,
+      "unit": "characters"
+    },
+    "templates": false,
+    "receipts": {
+      "delivered": false,
+      "read": false
+    },
+    "inbound": true,
+    "restrictions": []
+  },
+  "handoff": {
+    "object": "handoff",
+    "state": "agent",
+    "assignee": null,
+    "reason": null,
+    "bot_paused_until": null,
+    "handed_off_at": null
+  },
+  "messages": [
+    {
+      "id": "msg_06gx78qz55y8n145b1vfqr7s78",
+      "direction": "in",
+      "author": "contact",
+      "untrusted": true,
+      "text": "Is my order ready?",
+      "attachments": [],
+      "postback": null,
+      "template": null,
+      "status": "received",
+      "human_agent": false,
+      "created_at": "2026-11-14T03:15:00Z"
+    }
+  ],
+  "has_more_messages": false
+}

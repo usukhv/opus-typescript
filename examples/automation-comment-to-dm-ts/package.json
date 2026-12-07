@@ -1,0 +1,29 @@
+{
+  "name": "@opusmn/example-automation-comment-to-dm-ts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Comment-to-DM starter: a rule sends the DM, and an agent with the SDK's tools answers the follow-ups.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "create-rule": "tsx src/create-rule.ts",
+    "simulate": "tsx src/simulate.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opusmn/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "^22",
+    "eslint": "^9",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "^4.1.4"
+  }
+}

@@ -1,0 +1,606 @@
+{
+  "description": "Webhook signature vectors shared by the Opus SDK test suites. The inputs and the expected results are those of services/api/internal/webhook/sign_test.go and sign_standard_test.go (including the vector of the Standard Webhooks specification). Each case verifies `body` with `headers` under `secrets` at the unix time `now` with a tolerance of 300 seconds, and must come out as `valid`.",
+  "tolerance_seconds": 300,
+  "cases": [
+    {
+      "name": "opus: known vector",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "opus: wrong secret",
+      "secrets": [
+        "whsec_other"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: tampered body",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":2}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: exactly at the tolerance, late",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000300,
+      "valid": true
+    },
+    {
+      "name": "opus: too old",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000301,
+      "valid": false
+    },
+    {
+      "name": "opus: exactly at the tolerance, early",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1699999700,
+      "valid": true
+    },
+    {
+      "name": "opus: from the future",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1699999699,
+      "valid": false
+    },
+    {
+      "name": "opus: far future does not overflow into the window",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=9223372036854775807,v1=4053e17cd6dea2a5a006c9ac53b4f2df024903d2d9acd007464abd6e8bc74a90"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, empty",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": ""
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, signature only",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, timestamp only",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, uppercase hex",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993B830AF32FEEA6E18A8DA83EB2F6E49EE50BD9E4CF4CA4D3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, short hex",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d37"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, non hex",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, zero padded",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=01700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, negative",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=-1700000000,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, not a number",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=abc,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, overflow",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=99999999999999999999,v1=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: malformed header, unknown version",
+      "secrets": [
+        "whsec_test"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v2=38877139021993b830af32feea6e18a8da83eb2f6e49ee50bd9e4cf4ca4d3789"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: two signatures, the new secret",
+      "secrets": [
+        "whsec_new"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=e8dddd2062d71761004bf7a203f96314721871cce1a41057a9e2fdf6d91a3735,v1=b9d801502bb535e960ee9aeee7a294b082bda5089d79c7db610b85116ce6faa6"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "opus: two signatures, the replaced secret",
+      "secrets": [
+        "whsec_old"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=e8dddd2062d71761004bf7a203f96314721871cce1a41057a9e2fdf6d91a3735,v1=b9d801502bb535e960ee9aeee7a294b082bda5089d79c7db610b85116ce6faa6"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "opus: two signatures, another secret",
+      "secrets": [
+        "whsec_other"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=e8dddd2062d71761004bf7a203f96314721871cce1a41057a9e2fdf6d91a3735,v1=b9d801502bb535e960ee9aeee7a294b082bda5089d79c7db610b85116ce6faa6"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "opus: a list of secrets, one of them signed",
+      "secrets": [
+        "whsec_other",
+        "whsec_old"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=b9d801502bb535e960ee9aeee7a294b082bda5089d79c7db610b85116ce6faa6"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "opus: a list of secrets, none of them signed",
+      "secrets": [
+        "whsec_other",
+        "whsec_else"
+      ],
+      "headers": {
+        "Opus-Signature": "t=1700000000,v1=e8dddd2062d71761004bf7a203f96314721871cce1a41057a9e2fdf6d91a3735,v1=b9d801502bb535e960ee9aeee7a294b082bda5089d79c7db610b85116ce6faa6"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "standard: specification vector",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": true
+    },
+    {
+      "name": "standard: one of several signatures",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,fnoQl49M6ExR6zZtMv2DiCTpVDFSTRZI0WCrNw6YqWM= v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": true
+    },
+    {
+      "name": "standard: exactly at the tolerance",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265630,
+      "valid": true
+    },
+    {
+      "name": "standard: wrong secret",
+      "secrets": [
+        "whsec_b3RoZXJvdGhlcm90aGVyb3RoZXJvdGhl"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: another id",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_other",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: tampered body",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 1}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: another timestamp",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265331",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: too old",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265631,
+      "valid": false
+    },
+    {
+      "name": "standard: from the future",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265029,
+      "valid": false
+    },
+    {
+      "name": "standard: timestamp not canonical",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "01614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: timestamp not a number",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "now",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: empty signature",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": ""
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: unknown version",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v2,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: no id",
+      "secrets": [
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": false
+    },
+    {
+      "name": "standard: a list of secrets, one of them signed",
+      "secrets": [
+        "whsec_b3RoZXJvdGhlcm90aGVyb3RoZXJvdGhl",
+        "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": true
+    },
+    {
+      "name": "standard: two signatures, the replaced secret",
+      "secrets": [
+        "whsec_b3RoZXJvdGhlcm90aGVyb3RoZXJvdGhl"
+      ],
+      "headers": {
+        "Webhook-Id": "msg_p5jXN8AQM9LWM0D4loKWxJek",
+        "Webhook-Timestamp": "1614265330",
+        "Webhook-Signature": "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE= v1,fnoQl49M6ExR6zZtMv2DiCTpVDFSTRZI0WCrNw6YqWM="
+      },
+      "body": "{\"test\": 2432232314}",
+      "now": 1614265330,
+      "valid": true
+    },
+    {
+      "name": "standard: an Opus secret, the key is its decoded body",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Webhook-Id": "evt_1",
+        "Webhook-Timestamp": "1700000000",
+        "Webhook-Signature": "v1,i1Fohs8hDgUzc3vx9swPN7gpWUzYtkQz778HmJ5gTAs="
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "both schemes, as a delivery carries them",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Webhook-Id": "evt_1",
+        "Webhook-Timestamp": "1700000000",
+        "Webhook-Signature": "v1,i1Fohs8hDgUzc3vx9swPN7gpWUzYtkQz778HmJ5gTAs=",
+        "Opus-Signature": "t=1700000000,v1=750bdad89128de293045e1918444ede822e99f27b0f5a4ab0ae26aa22e8ebcf2"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "both schemes, only the standard one valid",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Webhook-Id": "evt_1",
+        "Webhook-Timestamp": "1700000000",
+        "Webhook-Signature": "v1,i1Fohs8hDgUzc3vx9swPN7gpWUzYtkQz778HmJ5gTAs=",
+        "Opus-Signature": "t=1700000000,v1=0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "both schemes, only Opus-Signature valid",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Webhook-Id": "evt_1",
+        "Webhook-Timestamp": "1700000000",
+        "Webhook-Signature": "v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "Opus-Signature": "t=1700000000,v1=750bdad89128de293045e1918444ede822e99f27b0f5a4ab0ae26aa22e8ebcf2"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": true
+    },
+    {
+      "name": "both schemes, neither valid",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Webhook-Id": "evt_1",
+        "Webhook-Timestamp": "1700000000",
+        "Webhook-Signature": "v1,AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "Opus-Signature": "t=1700000000,v1=0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    },
+    {
+      "name": "no signature headers",
+      "secrets": [
+        "whsec_0123456789abcdefghijABCDEFGHIJ01"
+      ],
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"a\":1}",
+      "now": 1700000000,
+      "valid": false
+    }
+  ]
+}

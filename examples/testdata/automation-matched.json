@@ -1,0 +1,77 @@
+{
+  "id": "evt_7q2m4k6n8p0r2t4v6x8z0b2d4f",
+  "object": "event",
+  "type": "automation.matched",
+  "created_at": "2026-11-16T08:00:01Z",
+  "api_version": "2026-12-01",
+  "livemode": false,
+  "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+  "data": {
+    "object": {
+      "id": "autrun_06gx78qz55y9n1pvg3m1mteptm",
+      "object": "automation_run",
+      "automation_id": "aut_06gx78qz55y9n1pvg3m1mteptm",
+      "automation_version": 1,
+      "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+      "account_id": "acct_bnqgmf4f1s58qcx45xqkr7cy20",
+      "livemode": false,
+      "trigger": {
+        "type": "comment.received",
+        "event_id": "evt_3c5e7g9j1k3m5n7p9r1s3t5v7w",
+        "conversation_id": "conv_06gx78qz55y7fenx2fk23c3g34",
+        "message_id": null,
+        "comment_id": "cmt_wkttddy8v570z8djrfaebxn7q0",
+        "contact_id": "ct_3p8r5t7v9x2z4b6d8f0h1k3m5n"
+      },
+      "status": "matched",
+      "reason": null,
+      "actions": [
+        {
+          "index": 0,
+          "type": "private_reply",
+          "status": "queued",
+          "reason": null,
+          "error": null,
+          "message_id": "msg_06gx78qz55y9n1pvg3m1mteptm",
+          "comment_id": null,
+          "disclosed": true,
+          "wait_until": null
+        },
+        {
+          "index": 1,
+          "type": "tag",
+          "status": "succeeded",
+          "reason": null,
+          "error": null,
+          "message_id": null,
+          "comment_id": null,
+          "disclosed": false,
+          "wait_until": null
+        },
+        {
+          "index": 2,
+          "type": "notify",
+          "status": "succeeded",
+          "reason": null,
+          "error": null,
+          "message_id": null,
+          "comment_id": null,
+          "disclosed": false,
+          "wait_until": null
+        }
+      ],
+      "created_at": "2026-11-16T08:00:00Z",
+      "updated_at": "2026-11-16T08:00:01Z",
+      "wait_until": null,
+      "exit_reason": null
+    },
+    "reply_grant": {
+      "object": "reply_token_grant",
+      "run_id": "autrun_06gx78qz55y9n1pvg3m1mteptm",
+      "conversation_id": "conv_06gx78qz55y7fenx2fk23c3g34",
+      "expires_at": "2026-11-16T08:10:01Z",
+      "expires_in": 600,
+      "livemode": false
+    }
+  }
+}

@@ -1,0 +1,175 @@
+# CI of the Opus TypeScript SDK: the package (typecheck, lint, build, tests on every supported Node.js, the contents
+# of the npm tarball), the starters, and a breaking-change check of the part of the OpenAPI document the SDK covers.
+# Nothing here publishes; release.yml does. Actions are pinned to commit SHAs (tag in the comment).
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "10.32.1"
+  GO_VERSION: "1.26.x"
+  OASDIFF_VERSION: "v1.35.0"
+
+jobs:
+  sdk:
+    name: sdk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: typecheck
+        run: pnpm run typecheck
+      - name: lint
+        run: pnpm run lint
+      - name: build
+        run: pnpm run build
+      - name: test (the generated code is fresh against openapi/)
+        run: pnpm run test
+      # Only dist/, the README, the changelog, the license and package.json may ship.
+      - name: package contents
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/pack.json"
+          node -e '
+            const [pack] = require(process.argv[1]);
+            const files = pack.files.map((f) => f.path).sort();
+            console.log(files.join("\n"));
+            const stray = files.filter((f) => !/^(dist\/|README\.md$|CHANGELOG\.md$|LICENSE$|package\.json$)/.test(f));
+            if (stray.length) { console.error("unexpected files in the package:", stray); process.exit(1); }
+            for (const need of ["dist/index.js", "dist/index.cjs", "dist/index.d.ts", "CHANGELOG.md", "LICENSE"]) {
+              if (!files.includes(need)) { console.error("missing from the package:", need); process.exit(1); }
+            }' "$RUNNER_TEMP/pack.json"
+
+  # The package's runtime on every Node.js it supports (engines: >=20).
+  node:
+    name: test (node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["20", "24"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: test
+        run: pnpm run test
+
+  examples:
+    name: examples
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: starters (typecheck, lint, test)
+        run: |
+          for dir in examples/*/; do
+            [ -f "$dir/package.json" ] || continue
+            pnpm -C "$dir" run typecheck
+            pnpm -C "$dir" run lint
+            pnpm -C "$dir" run test
+          done
+      - name: next.js build (builds the SDK first)
+        run: pnpm -C examples/nextjs-webhook run build
+
+  # A sync that removes or changes something the SDK covers fails unless the pull request carries the label
+  # breaking-change; such a change also needs a major release (minor while 0.x).
+  openapi-breaking:
+    name: openapi breaking changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          dest: ${{ runner.temp }}/setup-pnpm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: oasdiff breaking (the SDK's part of the document)
+        run: |
+          if ! git cat-file -e "$BASE_SHA:openapi/openapi.json" 2>/dev/null; then
+            echo "no openapi/openapi.json on the base branch yet; nothing to compare" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git show "$BASE_SHA:openapi/openapi.json" > "$RUNNER_TEMP/base-full.json"
+          node scripts/openapi-subset.mjs "$RUNNER_TEMP/base-full.json" "$RUNNER_TEMP/base.json"
+          node scripts/openapi-subset.mjs openapi/openapi.json "$RUNNER_TEMP/head.json"
+          status=0
+          go run "github.com/oasdiff/oasdiff@${OASDIFF_VERSION}" breaking "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" \
+            --fail-on ERR --format markdown > "$RUNNER_TEMP/breaking.md" || status=$?
+          cat "$RUNNER_TEMP/breaking.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            if [ "$ALLOWED" = "true" ]; then
+              echo "breaking changes accepted by the breaking-change label" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::the part of the OpenAPI document this SDK covers has breaking changes; add the breaking-change label if they are intended (they need a major release, minor while 0.x)"
+              exit 1
+            fi
+          fi

@@ -1,0 +1,34 @@
+{
+  "name": "@opusmn/example-nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Next.js starter: an App Router route that receives Opus webhooks and answers every message with the TypeScript SDK.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm -C ../.. build && next dev -p 3000",
+    "build": "pnpm -C ../.. build && next build",
+    "start": "next start -p 3000",
+    "simulate": "pnpm -C ../.. build && tsx scripts/simulate.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@opusmn/sdk": "workspace:*",
+    "next": "16.4.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "tsx": "^4.20.6",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "^4.1.4"
+  }
+}

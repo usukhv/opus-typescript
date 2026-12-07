@@ -1,0 +1,8 @@
+# The SDK is the root package; the starters use it through `workspace:*`.
+packages:
+  - examples/*
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - sharp
+  - unrs-resolver

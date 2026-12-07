@@ -1,0 +1,79 @@
+{
+  "id": "evt_5d7f9h1k3m5p7r9t1v3x5z7b9c",
+  "object": "event",
+  "type": "message.received",
+  "created_at": "2026-11-16T09:00:00Z",
+  "api_version": "2026-12-01",
+  "livemode": false,
+  "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+  "data": {
+    "object": {
+      "id": "msg_2b4d6f8h0k2m4p6r8t0v2x4z6a",
+      "object": "message",
+      "account_id": "acct_4h6k8m0p2r4t6v8x0z2b4d6f8g",
+      "conversation_id": "conv_8j0m2p4r6t8v0x2z4b6d8f0h2k",
+      "channel": "instagram",
+      "direction": "in",
+      "source": "webhook",
+      "status": "received",
+      "text": "",
+      "attachments": [
+        { "type": "story_mention", "url": "https://lookaside.example.com/story/17890000000000001", "media_id": null }
+      ],
+      "postback": null,
+      "entry_point": {
+        "type": "story_mention",
+        "ref": null,
+        "ad_id": null,
+        "ad": null,
+        "source": null,
+        "title": null,
+        "reaction": null,
+        "story": { "provider_id": "17890000000000001", "url": "https://lookaside.example.com/story/17890000000000001" }
+      },
+      "channel_data": null,
+      "template": null,
+      "human_agent": false,
+      "provider_id": "aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlEOjE3ODQx",
+      "reply_to_provider_id": null,
+      "last_error": null,
+      "metadata": {},
+      "livemode": false,
+      "sent_at": null,
+      "deleted_at": null,
+      "created_at": "2026-11-16T09:00:00Z",
+      "updated_at": "2026-11-16T09:00:00Z"
+    },
+    "conversation": {
+      "id": "conv_8j0m2p4r6t8v0x2z4b6d8f0h2k",
+      "object": "conversation",
+      "workspace_id": "ws_5cfpr7mxf97m72jhdw7mr3kt24",
+      "account_id": "acct_4h6k8m0p2r4t6v8x0z2b4d6f8g",
+      "channel": "instagram",
+      "blocked": false,
+      "participant": {
+        "contact_id": "ct_6q8s0u2w4y6a8c0e2g4j6m8p0r",
+        "name": "Saraa",
+        "phone": null,
+        "picture_url": null,
+        "provider_id": "100000088",
+        "username": "saraa.mn"
+      },
+      "unread_count": 1,
+      "last_message_at": "2026-11-16T09:00:00Z",
+      "last_inbound_at": "2026-11-16T09:00:00Z",
+      "window": {
+        "open": true,
+        "policy": "24h",
+        "expires_at": "2026-11-17T09:00:00Z",
+        "template_required": false,
+        "human_agent_open": null,
+        "human_agent_until": null
+      },
+      "metadata": {},
+      "livemode": false,
+      "created_at": "2026-11-16T09:00:00Z",
+      "updated_at": "2026-11-16T09:00:00Z"
+    }
+  }
+}
