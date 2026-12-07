@@ -6,6 +6,10 @@ and which API version (`Opus-Version`) each release line sends.
 
 ## Unreleased
 
+## 0.1.1 (2026-12-07)
+
+- Published from GitHub Actions through npm trusted publishing, with provenance. No code changes.
+
 ## 0.1.0 (2026-12-07)
 
 First public release, a preview (0.x): the SDK's own interface may still change in a minor release, which says so

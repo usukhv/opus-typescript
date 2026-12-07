@@ -1,6 +1,6 @@
 {
   "name": "@opusmn/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official TypeScript SDK for the Opus API: messaging on WhatsApp, Messenger, Instagram, Telegram and SMS, publishing to Facebook, Instagram and Threads, signed webhooks, and tools for AI agents.",
   "license": "MIT",
   "homepage": "https://docs.opus.mn/sdks",
