@@ -15,6 +15,9 @@ import type {
   ContactImport,
   ContactImportCreateParams,
   ContactListParams,
+  ContactNote,
+  ContactNoteCreateParams,
+  ContactNoteListParams,
   ContactSubscriptionList,
   ContactSubscriptionsSetParams,
   ContactUpdateParams,
@@ -23,7 +26,10 @@ import type {
   ConversationContextParams,
   ConversationHandoffResult,
   ConversationListParams,
+  ConversationOutcome,
+  ConversationOutcomeResult,
   ConversationUpdateParams,
+  DeletedContact,
   HandoffParams,
   Message,
   MessageApproveParams,
@@ -31,6 +37,7 @@ import type {
   MessageListParams,
   MessageRejectParams,
   MessageSendParams,
+  ResolveConversationParams,
   ResumeConversationParams,
   Segment,
   SegmentContactListParams,
@@ -90,6 +97,31 @@ export class Conversations extends APIResource {
   ): APIPromise<ConversationHandoffResult> {
     return this.call("resumeConversation", { path: { id }, body: params, options });
   }
+
+  /**
+   * The conversation's outcome: `open`, `resolved`, `handed_off` or `abandoned`, who set it (`agent`, `human`,
+   * `rule`), how often it was reopened and, once resolved, the resolve's `note` and `resolution_cost`.
+   */
+  outcome(id: string, options?: RequestOptions): APIPromise<ConversationOutcome> {
+    return this.call("getConversationOutcome", { path: { id }, options });
+  }
+
+  /**
+   * Marks the conversation resolved (`outcome_by: agent` for agent keys, `human` for others) and emits
+   * `conversation.resolved`. The person's next message reopens it.
+   */
+  resolve(
+    id: string,
+    params?: ResolveConversationParams,
+    options?: RequestOptions,
+  ): APIPromise<ConversationOutcomeResult> {
+    return this.call("resolveConversation", { path: { id }, body: params, options });
+  }
+
+  /** Opens a resolved or abandoned conversation again, counted in `reopened_count`. */
+  reopen(id: string, options?: RequestOptions): APIPromise<ConversationOutcomeResult> {
+    return this.call("reopenConversation", { path: { id }, options });
+  }
 }
 
 export class Contacts extends APIResource {
@@ -146,6 +178,32 @@ export class Contacts extends APIResource {
     options?: RequestOptions,
   ): APIPromise<ContactSubscriptionList> {
     return this.call("setContactSubscriptions", { path: { id }, body: params, options });
+  }
+
+  /**
+   * Deletes the contact and everything Opus keeps of theirs, at once and for good: identities, conversations and
+   * messages, notes, tags, fields, subscriptions, leads, form answers and the runs about them. Needs a person's key.
+   */
+  delete(id: string, options?: RequestOptions): APIPromise<DeletedContact> {
+    return this.call("deleteContact", { path: { id }, options });
+  }
+
+  /** Pages the notes about the contact that have not expired, newest first. */
+  listNotes(id: string, params?: ContactNoteListParams, options?: RequestOptions): PagePromise<ContactNote> {
+    return this.page("listContactNotes", { path: { id }, query: params, options });
+  }
+
+  /**
+   * Writes a note about the contact (1 to 2000 characters); a person's note is `trusted` unless sent `false`, a hosted
+   * agent's never is. `source_message_id` ties it to the message it came from.
+   */
+  createNote(id: string, params: ContactNoteCreateParams, options?: RequestOptions): APIPromise<ContactNote> {
+    return this.call("createContactNote", { path: { id }, body: params, options });
+  }
+
+  /** Deletes one note; answers with it as `status: deleted`. */
+  deleteNote(id: string, noteId: string, options?: RequestOptions): APIPromise<ContactNote> {
+    return this.call("deleteContactNote", { path: { id, note_id: noteId }, options });
   }
 }
 

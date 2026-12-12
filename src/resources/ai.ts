@@ -17,7 +17,15 @@ import type {
   EmbeddingCreateParams,
   Embeddings,
 } from "../types.js";
-import { AgentEvalRuns, AgentEvals, AgentRuns, HostedAgents } from "./hosted-agents.js";
+import {
+  AgentEvalRuns,
+  AgentEvals,
+  AgentRuns,
+  AgentSchedules,
+  AgentSuggestions,
+  HostedAgents,
+} from "./hosted-agents.js";
+import { AgentMemories } from "./memories.js";
 import { APIResource } from "./resource.js";
 
 /**
@@ -37,6 +45,12 @@ export class AI extends APIResource {
   readonly agentEvals: AgentEvals;
   /** The runs of the eval sets, with each question's result. */
   readonly agentEvalRuns: AgentEvalRuns;
+  /** The schedules of the hosted agents (`/v1/ai/agent_schedules`). */
+  readonly agentSchedules: AgentSchedules;
+  /** The suggestions of the hosted agents' daily review, accepted or dismissed. */
+  readonly agentSuggestions: AgentSuggestions;
+  /** What the hosted agents and workspaces remember: proposals for review, then active and pinned memories. */
+  readonly memories: AgentMemories;
 
   constructor(transport: Transport) {
     super(transport);
@@ -46,6 +60,9 @@ export class AI extends APIResource {
     this.agentRuns = new AgentRuns(transport);
     this.agentEvals = new AgentEvals(transport);
     this.agentEvalRuns = new AgentEvalRuns(transport);
+    this.agentSchedules = new AgentSchedules(transport);
+    this.agentSuggestions = new AgentSuggestions(transport);
+    this.memories = new AgentMemories(transport);
   }
 
   /** Every model with whether this key can call it now (`available`). */

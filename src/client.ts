@@ -7,6 +7,10 @@ import { Accounts, Connect } from "./resources/accounts.js";
 import { Agents, ReplyTokens } from "./resources/agents.js";
 import { Analytics } from "./resources/analytics.js";
 import { Automations } from "./resources/automations.js";
+import { Approvals } from "./resources/approvals.js";
+import { NotificationRoutes } from "./resources/notification-routes.js";
+import { TaskStates, Tasks } from "./resources/tasks.js";
+import { Team } from "./resources/team.js";
 import { Broadcasts } from "./resources/broadcasts.js";
 import { FormResponses, Forms, FormSessions } from "./resources/forms.js";
 import { Knowledge } from "./resources/knowledge.js";
@@ -166,6 +170,16 @@ export class Opus {
   readonly automations: Automations;
   /** One message to an audience of contacts on one account, with a dry run and approval for agents. */
   readonly broadcasts: Broadcasts;
+  /** What waits for a person (a draft, a broadcast, a void) in one list, approved or rejected in one place. */
+  readonly approvals: Approvals;
+  /** Slack and Teams channels that get a workspace's approval and handoff cards. */
+  readonly notificationRoutes: NotificationRoutes;
+  /** A workspace's team chat: people and hosted agents in channels, threads and direct messages. */
+  readonly team: Team;
+  /** A workspace's task board for people and hosted agents, with comments and history. */
+  readonly tasks: Tasks;
+  /** The states (columns) of the task boards. */
+  readonly taskStates: TaskStates;
   /** Chat forms, surveys and quizzes asked in a conversation one question per message. */
   readonly forms: Forms;
   /** The runs of the chat forms, one per person and conversation. */
@@ -221,6 +235,11 @@ export class Opus {
     this.segments = new Segments(this.#transport);
     this.automations = new Automations(this.#transport);
     this.broadcasts = new Broadcasts(this.#transport);
+    this.approvals = new Approvals(this.#transport);
+    this.notificationRoutes = new NotificationRoutes(this.#transport);
+    this.team = new Team(this.#transport);
+    this.tasks = new Tasks(this.#transport);
+    this.taskStates = new TaskStates(this.#transport);
     this.forms = new Forms(this.#transport);
     this.formSessions = new FormSessions(this.#transport);
     this.formResponses = new FormResponses(this.#transport);

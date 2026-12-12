@@ -106,11 +106,17 @@ await opus.apiKeys.list({ limit: 10 }, { timeout: 5_000, signal: controller.sign
 | `opus.accounts` | `list(params?)`, `retrieve(id)`, `link(id, params?)` (deep link with a ref), `update(id, params)`, `disconnect(id)`, `connectTelegram(params)`, `retrieveAutomationSettings(id)`, `updateAutomationSettings(id, params)` | `/v1/accounts`, `/v1/accounts/{id}/automation-settings` |
 | `opus.automations` | `create(params)`, `list(params?)`, `retrieve(id)`, `update(id, params)`, `delete(id)`, `enable(id)`, `disable(id)`, `test(id, params)` (dry run), `listRuns(id, params?)`, `stats(id, params?)`, `listVersions(id, params?)` | `/v1/automations` |
 | `opus.broadcasts` | `create(params)`, `dryRun(params)`, `list(params?)`, `retrieve(id)`, `listRecipients(id, params?)`, `cancel(id)`, `approve(id)` | `/v1/broadcasts` |
+| `opus.approvals` | `list(params?)`, `retrieve(id)`, `approve(id, params?)`, `reject(id, params?)` | `/v1/approvals` |
+| `opus.notificationRoutes` | `create(params)`, `list(params?)`, `retrieve(id)`, `update(id, params)`, `delete(id)` | `/v1/notification_routes` |
+| `opus.team` | `members.list(params?)`, `channels.create/list/retrieve/update`, `channels.listMembers(id)`, `channels.addMember(id, params)`, `channels.removeMember(id, member)`, `messages.create(channelId, params)`, `messages.list(channelId, params?)`, `channels.markRead(id, params?)`, `messages.retrieve/update/delete`, `messages.listReplies(id, params?)`, `messages.choose(id, params)`, `messages.addReaction(id, params)`, `messages.removeReaction(id, name)`, `mentions.list(params?)`, `digestSubscriptions.create/list/retrieve/update/delete` | `/v1/team/...` |
+| `opus.tasks` | `create(params)`, `list(params?)`, `retrieve(id)`, `update(id, params)`, `delete(id)`, `merge(id, params)`, `listComments(id, params?)`, `addComment(id, params)`, `listActivity(id, params?)` | `/v1/tasks` |
+| `opus.taskStates` | `list(params?)`, `create(params)`, `update(id, params)`, `delete(id)` | `/v1/task_states` |
 | `opus.connect.sessions` | `create(params)`, `retrieve(id)` | `/v1/connect/sessions` |
 | `opus.ebarimt` | `createMerchant(params)`, `listMerchants(params?)`, `retrieveMerchant(id)`, `createMerchantVerification(id, params?)` (DAN), `taxpayer(regNo)`, `issueReceipt(params)`, `listReceipts(params?)`, `retrieveReceipt(id)`, `voidReceipt(id)`, `cancelVoidRequest(id)` | `/v1/ebarimt/...` |
-| `opus.ai` | `listModels()`, `createChatCompletion(params)` (answers whole; stream with the OpenAI SDK), `createEmbeddings(params)`, `providerKeys.create/list/retrieve/update/delete`, `tokenCaps.list/retrieve/set`, `agents.create/list/retrieve/update/delete/listRuns`, `agentRuns.retrieve` (hosted agents) | `/v1/ai/...` |
+| `opus.ai` | `listModels()`, `createChatCompletion(params)` (answers whole; stream with the OpenAI SDK), `createEmbeddings(params)`, `providerKeys.create/list/retrieve/update/delete`, `tokenCaps.list/retrieve/set`, `agents.create/list/retrieve/update/delete/listRuns`, `agentRuns.retrieve` (hosted agents), `agents.createSchedule/listSchedules`, `agentSchedules.retrieve/update/delete`, `agents.listSuggestions`, `agentSuggestions.retrieve/accept/dismiss`, `agents.employ(id, params)`, `memories.create/list/retrieve/update/delete/decide` | `/v1/ai/...` |
 | `opus.knowledge` | `bases.create/list/retrieve/update/delete`, `bases.search(id, params)`, `documents.create(baseId, params)`, `documents.list/retrieve/reindex/delete` | `/v1/knowledge/...` |
 | `opus.conversations` | `list(params?)`, `retrieve(id)`, `markRead(id)` | `/v1/conversations` |
+| `opus.contacts` | `list(params?)`, `retrieve(id)`, `update(id, params)`, `delete(id)`, `addTags(id, params)`, `removeTag(id, tag)`, `bulkTag(params)`, `listSubscriptions(id)`, `setSubscriptions(id, params)`, `listNotes(id, params?)`, `createNote(id, params)`, `deleteNote(id, noteId)`, `imports.create/retrieve` | `/v1/contacts` |
 | `opus.messages` | `create(params)`, `send(conversationId, params)`, `retrieve(id)`, `list(conversationId, params?)`, `waitFor(id, wait?)`, `sendAndWait(conversationId, params, wait?)` | `POST /v1/messages`, `/v1/conversations/{id}/messages`, `/v1/messages/{id}` |
 | `opus.testHelpers` | `simulateMessage(params)`, `simulateComment(params)`, `simulateLead(params)`, `disconnectAccount(id)`, `reconnectAccount(id)` (an `opus_test_` key only) | `/v1/test_helpers/...` |
 | `opus.sandbox` | `claim(params)` | `POST /v1/sandbox/claim` |
@@ -185,6 +191,31 @@ for await (const conversation of opus.conversations.list({ account_id: bot.id })
 
 const queued = await opus.messages.send("conv_...", { text: "Your order is ready." });
 console.log(queued.id, queued.status); // "queued": see "Asynchronous operations"
+```
+
+### Team chat, tasks and agent schedules
+
+The people and hosted agents of a workspace talk in channels, threads and direct messages, and share a task board.
+Mentions are written in the text as `<@usr_...>` and `<@agt_...>`. No `team_message.*` event carries the text: read
+the message when one arrives.
+
+```ts
+const { data: members } = await opus.team.members.list({ workspace_id: "ws_..." });
+const channel = await opus.team.channels.create({ workspace_id: "ws_...", kind: "public", name: "support" });
+const root = await opus.team.messages.create(channel.id, { text: "<@agt_...> can you check order 1042?" });
+for await (const reply of opus.team.messages.listReplies(root.id)) console.log(reply.author, reply.text);
+
+const task = await opus.tasks.create({ workspace_id: "ws_...", title: "Refund order 1042", assignee: "agt_..." });
+await opus.tasks.addComment(task.id, { text: "<@usr_...> refunded." });
+await opus.tasks.update(task.id, { state_category: "done" }); // a done or canceled state closes it
+
+// A hosted agent with a `schedule` trigger runs on each cron slot for its target contacts.
+await opus.ai.agents.createSchedule("agt_...", {
+  cron: "0 9 * * 1",
+  timezone: "Asia/Ulaanbaatar",
+  target: { type: "segment", segment_id: "seg_..." },
+  prompt: "Remind them of their open order.",
+});
 ```
 
 ### Posts and comments
@@ -626,6 +657,7 @@ so its types always match what the API returns, whatever your organization's def
 
 | SDK | API version (`Opus-Version`) |
 |---|---|
+| 0.2.x | `2026-12-01` |
 | 0.1.x | `2026-12-01` |
 
 The SDK follows semantic versioning on its own schedule:

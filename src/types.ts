@@ -4,6 +4,8 @@ import type { EVENT_TYPES } from "./generated/operations.js";
 
 type Schemas = components["schemas"];
 type Query<Op extends keyof operations> = NonNullable<operations[Op]["parameters"]["query"]>;
+/** The JSON body of an operation whose body is declared inline, without a named schema. */
+type Body<Op extends keyof operations> = NonNullable<operations[Op]["requestBody"]>["content"]["application/json"];
 
 export type Me = Schemas["Me"];
 export type Organization = Schemas["Organization"];
@@ -20,6 +22,8 @@ export type ApiKeyPresetList = Schemas["ApiKeyPresetList"];
 
 export type Workspace = Schemas["Workspace"];
 export type WorkspaceCreateParams = Schemas["CreateWorkspaceParams"];
+export type WorkspaceUpdateParams = Schemas["UpdateWorkspaceParams"];
+export type WorkspaceOutcomeRules = Schemas["WorkspaceOutcomeRules"];
 export type WorkspaceListParams = Query<"listWorkspaces">;
 
 export type WebhookEndpoint = Schemas["WebhookEndpoint"];
@@ -64,6 +68,9 @@ export type AnalyticsAutomationsParams = Query<"listAnalyticsAutomations">;
 export type AnalyticsBroadcastBucket = Schemas["AnalyticsBroadcastBucket"];
 export type AnalyticsBroadcastBucketList = Schemas["AnalyticsBroadcastBucketList"];
 export type AnalyticsBroadcastsParams = Query<"listAnalyticsBroadcasts">;
+export type AnalyticsOutcomeBucket = Schemas["AnalyticsOutcomeBucket"];
+export type AnalyticsOutcomeBucketList = Schemas["AnalyticsOutcomeBucketList"];
+export type AnalyticsOutcomesParams = Query<"listAnalyticsOutcomes">;
 export type AnalyticsProtocolBucket = Schemas["AnalyticsProtocolBucket"];
 export type AnalyticsProtocolBucketList = Schemas["AnalyticsProtocolBucketList"];
 export type AnalyticsProtocolsParams = Query<"listAnalyticsProtocols">;
@@ -184,6 +191,12 @@ export type ContactBulkTag = Schemas["ContactBulkTag"];
 export type ContactSubscription = Schemas["ContactSubscription"];
 export type ContactSubscriptionList = Schemas["ContactSubscriptionList"];
 export type ContactSubscriptionsSetParams = Schemas["SetContactSubscriptionsParams"];
+/** What `contacts.delete` answers: the contact as it was, `status: deleted`. */
+export type DeletedContact = Schemas["DeletedContact"];
+/** A note about a contact (A3): who wrote it, whether it is trusted and when it expires. */
+export type ContactNote = Schemas["ContactNote"];
+export type ContactNoteCreateParams = Schemas["CreateContactNoteParams"];
+export type ContactNoteListParams = Query<"listContactNotes">;
 export type ContactField = Schemas["ContactField"];
 export type ContactFieldCreateParams = Schemas["CreateContactFieldParams"];
 export type ContactFieldUpdateParams = Schemas["UpdateContactFieldParams"];
@@ -233,6 +246,21 @@ export type BroadcastDryRun = Schemas["BroadcastDryRun"];
 /** One contact of a started broadcast with its outcome. */
 export type BroadcastRecipient = Schemas["BroadcastRecipient"];
 export type BroadcastRecipientListParams = Query<"listBroadcastRecipients">;
+/** What waits for a person's decision: an agent's draft, a broadcast or an e-barimt void (A1). */
+export type Approval = Schemas["Approval"];
+export type ApprovalListParams = Query<"listApprovals">;
+export type ApprovalApproveParams = Schemas["ApproveApprovalParams"];
+export type ApprovalRejectParams = Schemas["RejectApprovalParams"];
+/** A Slack or Teams channel that gets a workspace's approval and handoff cards (A4). */
+export type NotificationRoute = Schemas["NotificationRoute"];
+export type NotificationRouteKind = Schemas["NotificationRouteKind"];
+export type NotificationRouteCreateParams = Schemas["CreateNotificationRouteParams"];
+export type NotificationRouteUpdateParams = Schemas["UpdateNotificationRouteParams"];
+export type NotificationRouteListParams = Query<"listNotificationRoutes">;
+
+// Team chat and the task board (A5): in types-team.ts.
+export type * from "./types-team.js";
+
 /** A chat form, survey or quiz asked in a conversation, with its newest definition. */
 export type Form = Schemas["Form"];
 export type FormCreateParams = Schemas["CreateFormParams"];
@@ -268,10 +296,30 @@ export type KnowledgeSearchHit = Schemas["KnowledgeSearchHit"];
 export type HostedAgent = Schemas["HostedAgent"];
 export type HostedAgentCreateParams = Schemas["CreateHostedAgentParams"];
 export type HostedAgentUpdateParams = Schemas["UpdateHostedAgentParams"];
+export type HostedAgentEmployParams = Schemas["EmployHostedAgentParams"];
 export type HostedAgentListParams = Query<"listHostedAgents">;
 /** One run of a hosted agent, with its steps when read alone. */
 export type AgentRun = Schemas["AgentRun"];
 export type AgentRunListParams = Query<"listHostedAgentRuns">;
+/** P3's decisions per topic and the replies a threshold would have sent. */
+export type AgentApprovalStats = Schemas["AgentApprovalStats"];
+export type AgentApprovalStatsParams = Query<"getHostedAgentApprovalStats">;
+/** A schedule of a hosted agent: a cron slot in a timezone that runs the agent for its target contacts (A3). */
+export type AgentSchedule = Schemas["AgentSchedule"];
+export type AgentScheduleTargetParams = Schemas["AgentScheduleTargetParams"];
+export type AgentScheduleCreateParams = Schemas["CreateAgentScheduleParams"];
+export type AgentScheduleUpdateParams = Schemas["UpdateAgentScheduleParams"];
+export type AgentScheduleListParams = Query<"listAgentSchedules">;
+/** A change the agent's daily review suggests from the drafts people edited or rejected (A3). */
+export type AgentSuggestion = Schemas["AgentSuggestion"];
+export type AgentSuggestionListParams = Query<"listAgentSuggestions">;
+export type AgentSuggestionAcceptParams = Body<"acceptAgentSuggestion">;
+/** A memory of a hosted agent or a workspace: proposed for review, then active, pinned or rejected (A5 T5). */
+export type AgentMemory = Schemas["AgentMemory"];
+export type AgentMemoryCreateParams = Schemas["CreateAgentMemoryParams"];
+export type AgentMemoryUpdateParams = Schemas["UpdateAgentMemoryParams"];
+export type AgentMemoryDecideParams = Schemas["DecideAgentMemoryParams"];
+export type AgentMemoryListParams = Query<"listAgentMemories">;
 /** An eval set of a hosted agent and one run of it (AG3). */
 export type AgentEval = Schemas["AgentEval"];
 export type AgentEvalCreateParams = Schemas["CreateAgentEvalParams"];
@@ -292,6 +340,9 @@ export type ConversationHandoff = Schemas["ConversationHandoff"];
 export type ConversationHandoffResult = Schemas["ConversationHandoffResult"];
 export type HandoffParams = Schemas["HandoffParams"];
 export type ResumeConversationParams = Schemas["ResumeConversationParams"];
+export type ConversationOutcome = Schemas["ConversationOutcome"];
+export type ConversationOutcomeResult = Schemas["ConversationOutcomeResult"];
+export type ResolveConversationParams = Schemas["ResolveConversationParams"];
 /** A person's approval of a draft, with the server-side `wait` (seconds, 0 to 30) of the operation's query. */
 export type MessageApproveParams = Schemas["ApproveMessageParams"] & Query<"approveMessage">;
 export type MessageRejectParams = Schemas["RejectMessageParams"];

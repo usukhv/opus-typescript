@@ -55,6 +55,27 @@ describe("agent primitives", () => {
     expect(JSON.parse(calls[9]!.body!)).toEqual({ conversation: "conv_1", text: "Draft", mode: "suggest" });
   });
 
+  it("maps the conversation outcome, workspace rules and outcome analytics to their operations", async () => {
+    const calls = await record(async (opus) => {
+      await opus.conversations.outcome("conv_1");
+      await opus.conversations.resolve("conv_1", { note: "answered" });
+      await opus.conversations.reopen("conv_1");
+      await opus.workspaces.update("ws_1", { outcome_rules: { resolve_after_hours: 24 } });
+      await opus.analytics.outcomes({ granularity: "day" });
+    });
+    expect(calls.map(line)).toEqual([
+      "GET /v1/conversations/conv_1/outcome",
+      "POST /v1/conversations/conv_1/resolve",
+      "POST /v1/conversations/conv_1/reopen",
+      "PATCH /v1/workspaces/ws_1",
+      "GET /v1/analytics/outcomes?granularity=day",
+    ]);
+    expect(JSON.parse(calls[1]!.body!)).toEqual({ note: "answered" });
+    expect(calls[1]!.headers.get("idempotency-key")).toMatch(KEY);
+    expect(calls[2]!.headers.get("idempotency-key")).toMatch(KEY);
+    expect(JSON.parse(calls[3]!.body!)).toEqual({ outcome_rules: { resolve_after_hours: 24 } });
+  });
+
   it("maps one-time codes to their operations", async () => {
     const calls = await record(async (opus) => {
       await opus.sms.otp.send({ to: "+97699112233", length: 6 });
