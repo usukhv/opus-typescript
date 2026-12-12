@@ -18,6 +18,7 @@ import type {
   Workspace,
   WorkspaceCreateParams,
   WorkspaceListParams,
+  WorkspaceUpdateParams,
 } from "../types.js";
 import { APIResource } from "./resource.js";
 
@@ -36,6 +37,11 @@ export class Workspaces extends APIResource {
 
   retrieve(id: string, options?: RequestOptions): APIPromise<Workspace> {
     return this.call("getWorkspace", { path: { id }, options });
+  }
+
+  /** Sets the workspace's `outcome_rules` (hours, no defaults; `null` turns them off). */
+  update(id: string, params: WorkspaceUpdateParams, options?: RequestOptions): APIPromise<Workspace> {
+    return this.call("updateWorkspace", { path: { id }, body: params, options });
   }
 
   list(params?: WorkspaceListParams, options?: RequestOptions): PagePromise<Workspace> {

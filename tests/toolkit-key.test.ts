@@ -40,6 +40,7 @@ describe("Toolkit.forKey", () => {
       "list_conversations",
       "list_messages",
       "request_handoff",
+      "resolve_conversation",
       "search_contacts",
       "send_message",
       "start_form",

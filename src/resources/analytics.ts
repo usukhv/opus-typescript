@@ -7,6 +7,8 @@ import type {
   AnalyticsBroadcastsParams,
   AnalyticsMessageBucketList,
   AnalyticsMessagesParams,
+  AnalyticsOutcomeBucketList,
+  AnalyticsOutcomesParams,
   AnalyticsProtocolBucketList,
   AnalyticsProtocolsParams,
   AnalyticsRequestBucketList,
@@ -51,6 +53,11 @@ export class Analytics extends APIResource {
   /** Broadcast recipients per bucket: queued, skipped by reason, failed by code, messages by status; one broadcast with `broadcast_id`, each with `group_by: "broadcast"`. */
   broadcasts(params?: AnalyticsBroadcastsParams, options?: RequestOptions): APIPromise<AnalyticsBroadcastBucketList> {
     return this.call("listAnalyticsBroadcasts", { query: params, options });
+  }
+
+  /** Conversation outcomes per bucket: resolved and handed off by who, abandoned, reopened, their rates and the resolutions' cost. */
+  outcomes(params?: AnalyticsOutcomesParams, options?: RequestOptions): APIPromise<AnalyticsOutcomeBucketList> {
+    return this.call("listAnalyticsOutcomes", { query: params, options });
   }
 
   /** Requests per bucket and protocol (`rest`, `mcp`, `graphql`; `sse` and `websocket` count per connection). */
